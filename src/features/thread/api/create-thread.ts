@@ -11,10 +11,13 @@ export async function createThread(data: {
 }) {
   const response = await api.post(
     "/threads",
-    data
+    data,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      }
+    }
   );
-
-  console.log("createThread response:", response.data); // Log the response data for debugging
 
   return response.data.data;
 }

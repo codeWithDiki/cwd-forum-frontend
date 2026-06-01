@@ -18,8 +18,19 @@ import { Combobox, ComboboxChip, ComboboxChips, ComboboxContent, ComboboxEmpty, 
 import { useTags } from "@/features/tag/hook/use-tags";
 import { Button } from "@/components/ui/button";
 import { Placeholder } from "@tiptap/extensions";
-import { useCategories } from "@/features/category/hook/get-categories";
+import { useCategories } from "@/features/category/hook/use-categories";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+interface CategoryData {
+    id: number;
+    parent_id: number | null;
+    name: string;
+    slug: string;
+    description: string;
+    sort_order: number;
+    is_private: boolean;
+    icon_url: string;
+}
 
 interface CreateThreadProps extends React.ComponentProps<"div"> {
     categoryId?: number | null;
@@ -31,7 +42,7 @@ const threadSchema = z.object({
     slug: z.string().min(5).max(100),
     content: z.string().min(10),
     category_id: z.number(),
-    attachments: z.array(z.file()).optional(),
+    attachments: z.array(z.instanceof(File)).optional(),
     tag_ids: z.array(z.number()).optional(),
 });
 
@@ -48,7 +59,7 @@ export function CreateThread({ categoryId, ...props }: CreateThreadProps) {
             title: "",
             slug: "",
             content: "",
-            category_id: null!,
+            category_id: categoryId!,
             attachments: [],
             tag_ids: []
         }
@@ -114,7 +125,12 @@ export function CreateThread({ categoryId, ...props }: CreateThreadProps) {
 
     const categoriesQuery = useCategories();
 
-    const categories = categoriesQuery.data || [];
+    const categories = categoriesQuery.data?.pages.flatMap((page: { data: CategoryData[] }) => page.data) || [];;
+
+    const selectCategories = categories.map((category: { id: number; name: string }) => ({
+        value: category.id,
+        label: category.name,
+    }));
 
     if (!userState.token) {
         return (
@@ -138,6 +154,8 @@ export function CreateThread({ categoryId, ...props }: CreateThreadProps) {
     }
 
     const anchor = useComboboxAnchor();
+
+
 
     return (
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-start gap-3 p-4 border bg-gray-100/30 border-primary-200">
@@ -172,9 +190,9 @@ export function CreateThread({ categoryId, ...props }: CreateThreadProps) {
 
                         <Controller control={form.control} name="category_id" render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid} className="w-full">
-                                <Select value={field.value} onValueChange={field.onChange}>
+                                <Select value={field.value} onValueChange={field.onChange} items={selectCategories}>
                                     <SelectTrigger className="w-full max-w-48">
-                                        <SelectValue placeholder="Pilih Kategori" />
+                                        <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
@@ -308,6 +326,9 @@ export function CreateThread({ categoryId, ...props }: CreateThreadProps) {
                                     multiple
                                     onChange={(e) => {
                                         const files = Array.from(e.target.files || []);
+
+                                        console.log("Selected files:", files); // Log the selected files for debugging
+
                                         field.onChange(files);
                                     }} 
                                     className={cn("rounded-sm")} 

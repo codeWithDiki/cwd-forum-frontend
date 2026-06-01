@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { ArrowDown, ArrowUp, MessageSquareMore } from "lucide-react";
 import { useThreadPosts } from "../hook/use-thread-posts";
+import { cn } from "@/lib/utils";
 
 interface ThreadCardProps extends React.ComponentProps<typeof Card> {
     thread_id: number;
@@ -45,7 +46,7 @@ export function ThreadCard({
 
     return (
         <div>
-            <Card className="rounded-none py-0 border border-primary-200">
+            <Card className={cn("rounded-none py-0 border border-primary-200")}>
                 <div className="flex gap-3 items-stretch">
                     <div className="bg-gray-100/30 shrink-0 w-12 border-r border-primary-200 py-2">
                         <div className="col-span-1 shrink-0 flex flex-col items-center justify-center">

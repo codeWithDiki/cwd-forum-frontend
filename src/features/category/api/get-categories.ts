@@ -1,7 +1,17 @@
 import api from "@/lib/api";
 
-export async function getAllCategories() {
-    const response = await api.get("/categories");
+type Param = {
+    page?: number;
+    per_page?: number;
+}
 
-    return response.data.data;
+export async function getAllCategories(page: number = 1, per_page: number = 10) {
+    const response = await api.get("/categories", {
+        params: {
+            page: page,
+            per_page: per_page,
+        } as Param
+    });
+
+    return response.data;
 }

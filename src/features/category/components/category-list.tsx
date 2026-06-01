@@ -1,6 +1,17 @@
 import { LogoutButton } from "@/features/auth/components/logout-button";
-import { useCategories } from "../hook/get-categories";
+import { useCategories } from "../hook/use-categories";
 import { Link, useLocation } from "react-router";
+
+interface CategoryData {
+    id: number;
+    parent_id: number | null;
+    name: string;
+    slug: string;
+    description: string;
+    sort_order: number;
+    is_private: boolean;
+    icon_url: string;
+}
 
 function CategoryList() {
     const categoriesQuery = useCategories();
@@ -17,7 +28,9 @@ function CategoryList() {
         console.error("Error loading categories:", categoriesQuery.error);
     }
 
-    const categories = categoriesQuery.data;
+    const categories = categoriesQuery.data?.pages.flatMap((page: { data: CategoryData[] }) => page.data) || [];
+
+    console.log("Categories query data:", categories);
 
     console.log("Categories data:", categories);
 
